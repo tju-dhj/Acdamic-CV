@@ -10,6 +10,7 @@ I am preparing this profile for consideration as an Editorial Board Member of *E
 - Email: `tju_dhj@tongji.edu.cn`
 - Affiliation: Department of Control Science and Engineering, College of Electronics and Information Engineering, Tongji University
 - GitHub: [tju-dhj](https://github.com/tju-dhj)
+- Academic CV: [Download PDF](static/assets/Haojie_Dai_Academic_CV.pdf)
 
 #### Education
 
