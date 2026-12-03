@@ -1,0 +1,35 @@
+title: Haojie Dai | Academic Homepage
+page-top-title: Haojie Dai
+top-section-bg-text: Robotics · Embodied AI
+backgrounds:
+  - static/assets/background/background_0.jpeg
+background-interval-ms: 9000
+background-overlay: 0.58
+copyright-text: '&copy; Haojie Dai 2026. All Rights Reserved.'
+github-link:
+  text: GitHub
+  href: https://github.com/tju-dhj
+license-link:
+  text: Source
+  href: https://github.com/tju-dhj/Acdamic-CV
+sections:
+  - id: home
+    nav: HOME
+    title: Haojie Dai&ensp;|&ensp;戴浩杰
+    href: '#page-top'
+  - id: research
+    nav: RESEARCH
+    title: RESEARCH EXPERIENCE
+    icon: bi-diagram-3-fill
+  - id: publications
+    nav: PUBLICATIONS
+    title: PUBLICATIONS
+    icon: bi-file-text-fill
+  - id: service
+    nav: SERVICE
+    title: EDITORIAL & SERVICE
+    icon: bi-people-fill
+  - id: awards
+    nav: AWARDS
+    title: HONORS & AWARDS
+    icon: bi-award-fill

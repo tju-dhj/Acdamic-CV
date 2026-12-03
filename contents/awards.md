@@ -1,0 +1,4 @@
+- **Honors degree**, B.Eng. in Control Engineering, Nanjing University of Science and Technology, 2024.
+- **One granted invention patent** and two publicly disclosed invention patents from continuum-manipulator research.
+- **Conference and journal publications** from laser SLAM and continuum-robotics projects.
+- **Three first-author/co-first-author manuscripts** on vision-language navigation and embodied intelligence currently under review or in preparation.
