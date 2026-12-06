@@ -2,13 +2,13 @@
 
 1. **H. Dai**, Y. Cui, W. Shi, M. Ji, C. Liu, and Q. Chen. “LSW-Net: A Spatio-temporal Self-Supervised Framework for 2D LiDAR-Based Environment Perception.” *2025 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)*, Hangzhou, China, 2025, pp. 7882–7889. [DOI](https://doi.org/10.1109/IROS60139.2025.11245804)
 
-2. W. Shi, **H. Dai**, M. Ji, Y. Cui, C. Liu, and Q. Chen. “Self-Supervised Point Cloud Importance Awareness Network for 2-D LiDAR SLAM.” *IEEE Sensors Journal*, 2025, 25(15): 3060–3073. [DOI](https://doi.org/10.1109/JSEN.2025.3583431)
+2. W. Shi, **H. Dai**, M. Ji, Y. Cui, C. Liu, and Q. Chen. “Self-Supervised Point Cloud Importance Awareness Network for 2-D LiDAR SLAM.” *IEEE Sensors Journal*, 2025, 25(15): 30060–30073. [DOI](https://doi.org/10.1109/JSEN.2025.3583431)
 
 3. **H. Dai**, X. Wang, L. Wang, K. Sheng, Z. He, C. Liu, W. Ye, and Q. Chen. “DPed-VLN: A Benchmark for Socially Compliant Vision-and-Language Navigation in Dynamic Pedestrian Environments.” *arXiv preprint*, 2026. [arXiv:2609.21504](https://arxiv.org/abs/2609.21504)
 
 4. K. Sheng, L. Wang, **H. Dai**, J. Li, Y. Qin, Z. He, C. Liu, and Q. Chen. “P2DNav: Panorama-to-Downview Reasoning for Zero-shot Vision-and-Language Navigation.” *arXiv preprint*, 2026. [arXiv:2605.19634](https://arxiv.org/abs/2605.19634)
 
-5. K. Sheng, L. Wang, J. Li, **H. Dai**, C. Liu, and Q. Chen. “NavIev: Efficient Vision-Language Navigation via Action-Centric Visual Compression and Discriminative Action-Semantic Memory.” *arXiv preprint*, 2026. [arXiv:2609.34969](https://arxiv.org/abs/2609.34969)
+5. K. Sheng, L. Wang, J. Li, **H. Dai**, C. Liu, and Q. Chen. “NavJev: Efficient Vision-Language Navigation via Action-Centric Visual Compression and Discriminative Action-Semantic Memory.” *arXiv preprint*, 2026. [arXiv:2609.34969](https://arxiv.org/abs/2609.34969)
 
 6. L. Wang *et al.* “A Comprehensive Survey and Systematic Real-World Evaluation of Embodied Vision-and-Language Navigation.” *IEEE Transactions on Automation Science and Engineering*, 2026, 23: 14405–14434. [DOI](https://doi.org/10.1109/TASE.2026.3711284)
 
