@@ -46,7 +46,7 @@ function renderNavigation(navItems) {
         const link = document.createElement('a');
 
         listItem.className = 'nav-item';
-        link.className = 'nav-link me-lg-3';
+        link.className = 'nav-link';
         link.href = item.href;
         link.textContent = decodeText(item.text);
 
@@ -78,6 +78,7 @@ function normalizeSections(sections) {
                 id: section.id,
                 nav: section.nav || section.text || section.id.toUpperCase(),
                 title: section.title || section.heading || section.nav || section.text || section.id.toUpperCase(),
+                subtitle: section.subtitle,
                 icon: section.icon || '',
                 href: section.href || '#' + section.id,
             };
@@ -142,20 +143,19 @@ function renderSections(sections) {
             index % 2 === 0 ? 'bg-gradient-primary-to-secondary-light' : 'bg-gradient-primary-to-secondary-gray',
         ].join(' ');
 
-        container.className = 'container px-5';
+        container.className = 'container';
 
         if (section.titleId) {
             title.id = section.titleId;
         }
 
-        if (section.icon) {
-            const icon = document.createElement('i');
-            icon.classList.add('bi', section.icon);
-            title.appendChild(icon);
-            title.appendChild(document.createTextNode('\u00a0'));
+        title.textContent = decodeText(section.title);
+        if (section.subtitle) {
+            const subtitle = document.createElement('span');
+            subtitle.lang = 'zh-CN';
+            subtitle.textContent = section.subtitle;
+            title.appendChild(subtitle);
         }
-
-        title.appendChild(document.createTextNode(decodeText(section.title)));
         body.className = 'main-body';
         body.id = section.id + '-md';
 
@@ -257,12 +257,17 @@ function sanitizeMarkdownHtml(html) {
     return template.innerHTML;
 }
 
-function typesetMath() {
-    if (!window.MathJax || !MathJax.startup || !MathJax.typesetPromise) {
-        return Promise.resolve();
-    }
-
-    return MathJax.startup.promise.then(() => MathJax.typesetPromise());
+async function typesetMath() {
+    if (!/\\\(|\\\[|\$[^$]+\$/.test(document.querySelector('#sections').textContent)) return;
+    window.MathJax = { startup: { typeset: false }, tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    const script = document.getElementById('MathJax-script');
+    await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+        script.src = script.dataset.src;
+    });
+    await MathJax.startup.promise;
+    await MathJax.typesetPromise();
 }
 
 function loadConfig() {
@@ -310,7 +315,10 @@ function getConfiguredSections(yml) {
 
 function loadMarkdownSection(name) {
     return fetch(content_dir + name + '.md')
-        .then(response => response.text())
+        .then(response => {
+            if (!response.ok) throw Error('Could not load ' + name);
+            return response.text();
+        })
         .then(markdown => {
             const target = document.getElementById(name + '-md');
             if (!target) {
@@ -320,13 +328,149 @@ function loadMarkdownSection(name) {
 
             const html = sanitizeMarkdownHtml(marked.parse(markdown));
             target.innerHTML = html;
+            target.querySelectorAll('a[href^="https://"]').forEach(link => {
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+            });
         })
         .catch(error => console.log(error));
+}
+
+function initCertificateTrack() {
+    const track = document.getElementById('certificate-track');
+    if (!track) return;
+    const cards = [...track.querySelectorAll('a')];
+    const controls = document.createElement('div');
+    controls.className = 'rail-controls';
+    controls.innerHTML = `
+        <button aria-controls="certificate-track" aria-label="Previous certificate">←</button>
+        <span aria-live="polite"></span>
+        <button aria-controls="certificate-track" aria-label="Next certificate">→</button>`;
+    track.closest('section').querySelector('header').append(controls);
+    const [prev, next] = controls.querySelectorAll('button');
+    const counter = controls.querySelector('span');
+    // A card at either end cannot be centered beyond the scrollable range.
+    const position = card => Math.max(0, Math.min(track.scrollWidth - track.clientWidth,
+        card.offsetLeft + (card.offsetWidth - track.clientWidth) / 2));
+    let current = 0;
+
+    function refresh() {
+        const distance = card => Math.abs(position(card) - track.scrollLeft);
+        current = cards.reduce((best, card, i) => distance(card) < distance(cards[best]) ? i : best, 0);
+        prev.disabled = current === 0;
+        next.disabled = current === cards.length - 1;
+        const label = (current + 1) + ' / ' + cards.length;
+        if (counter.textContent !== label) counter.textContent = label;
+    }
+    function select(index) {
+        const card = cards[index];
+        if (card) track.scrollTo({ left: position(card), behavior: 'auto' });
+    }
+    prev.onclick = () => select(current - 1);
+    next.onclick = () => select(current + 1);
+    track.addEventListener('scroll', refresh, { passive: true });
+    new ResizeObserver(refresh).observe(track);
+    track.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            select(current + (event.key === 'ArrowRight' ? 1 : -1));
+        }
+    });
+    // Touchscreens and trackpads use native scrolling. Add click-and-drag for a mouse.
+    let start, dragged = false;
+    track.addEventListener('dragstart', event => event.preventDefault());
+    track.addEventListener('pointerdown', event => {
+        dragged = false;
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        start = { x: event.clientX, left: track.scrollLeft, index: current };
+    });
+    track.addEventListener('pointermove', event => {
+        if (!start || !event.buttons) return;
+        const dx = start.x - event.clientX;
+        if (!dragged && Math.abs(dx) < 6) return;
+        dragged = true;
+        track.setPointerCapture(event.pointerId);
+        track.classList.add('dragging');
+        track.scrollLeft = start.left + dx;
+    });
+    function stop(event) {
+        if (!start) return;
+        if (dragged) {
+            track.classList.remove('dragging');
+            const dir = Math.sign(start.x - event.clientX);
+            select(Math.min(cards.length - 1, Math.max(0, start.index + dir)));
+        }
+        start = null;
+    }
+    track.addEventListener('pointerup', stop);
+    track.addEventListener('pointercancel', stop);
+    track.addEventListener('click', event => {
+        if (dragged && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+    refresh();
+}
+
+function initViewer() {
+    const viewer = document.getElementById('viewer');
+    if (!viewer.showModal) return;
+    const image = viewer.querySelector('img');
+    const caption = viewer.querySelector('#viewer-caption');
+    const counter = viewer.querySelector('#viewer-index');
+    let items, index;
+
+    function show(i) {
+        index = (i + items.length) % items.length;
+        const link = items[index];
+        const thumb = link.querySelector('img');
+        image.classList.toggle('sideways', thumb.classList.contains('sideways'));
+        image.alt = thumb.alt;
+        image.src = link.href;
+        caption.replaceChildren(...link.querySelector('figcaption').cloneNode(true).childNodes);
+        counter.textContent = (index + 1) + ' / ' + items.length;
+    }
+    document.querySelectorAll('.certificate-track, .photo-grid').forEach(group => {
+        group.addEventListener('click', event => {
+            const link = event.target.closest('a');
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            items = [...group.querySelectorAll('a')];
+            show(items.indexOf(link));
+            viewer.showModal();
+        });
+    });
+    viewer.querySelector('[data-close]').onclick = () => viewer.close();
+    viewer.querySelectorAll('[data-step]').forEach(el => {
+        el.onclick = () => show(index + Number(el.dataset.step));
+    });
+    viewer.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') show(index - 1);
+        if (event.key === 'ArrowRight') show(index + 1);
+    });
+    viewer.addEventListener('click', event => {
+        if (event.target === viewer || event.target.classList.contains('viewer-image')) viewer.close();
+    });
+    let origin;
+    viewer.addEventListener('touchstart', event => {
+        origin = event.touches.length === 1 ? event.touches[0] : null;
+    }, {passive: true});
+    viewer.addEventListener('touchend', event => {
+        if (!origin) return;
+        const dx = event.changedTouches[0].clientX - origin.clientX;
+        const dy = event.changedTouches[0].clientY - origin.clientY;
+        if (Math.abs(dx) > Math.max(48, Math.abs(dy))) show(index - Math.sign(dx));
+        origin = null;
+    }, {passive: true});
 }
 
 function markSiteReady() {
     document.body.classList.remove('site-loading');
     document.body.classList.add('site-ready');
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView({behavior: 'instant'});
+    activateScrollSpy();
 }
 
 window.addEventListener('DOMContentLoaded', event => {
@@ -340,12 +484,15 @@ window.addEventListener('DOMContentLoaded', event => {
             renderNavigation(getNavigationItems(yml));
             renderSections(sections);
             initBackgroundSlideshow(yml);
-            activateScrollSpy();
             bindResponsiveNavbar();
 
             return Promise.all(getConfiguredSections(yml).map(loadMarkdownSection));
         })
-        .then(() => typesetMath())
+        .then(() => {
+            initCertificateTrack();
+            initViewer();
+            return typesetMath();
+        })
         .catch(error => console.log(error))
         .finally(() => markSiteReady());
 

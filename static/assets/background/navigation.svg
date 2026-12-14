@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400" fill="none">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle r="1.15" cx="1.15" cy="1.15" fill="#85d5e9" opacity=".35"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset="0" stop-color="#102b45"/>
+      <stop offset=".43" stop-color="#102b45" stop-opacity=".94"/>
+      <stop offset=".72" stop-color="#102b45" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="80%" cy="40%" r="55%">
+      <stop stop-color="#154962"/><stop offset="1" stop-color="#102b45"/>
+    </radialGradient>
+    <g id="node" stroke="#6bdec9"><circle r="16" opacity=".5"/><circle r="6" fill="#6bdec9"/></g>
+  </defs>
+  <path fill="url(#glow)" d="M0 0h1440v400H0z"/>
+  <path d="M0 0h1440v400H0z" fill="url(#grid)"/>
+  <g transform="rotate(-18 1100 200)">
+    <g stroke="#87ddee" opacity=".28" stroke-width="1.25">
+      <path d="M632 448v-65h171V236h77M632 310h93V160h164V80M682 93V-10h472v87h318V-7M1590 84v165h-220v-84h-116v77M1396 511V339h-132v92h-158v-61H958v110M945-9v163h99M1309-13v90M1335 244v50h-188M680 161v-32h-50"/>
+      <circle cx="1112" cy="211" r="172"/><circle cx="1112" cy="211" r="205" stroke-dasharray="4 7"/>
+      <circle cx="1112" cy="211" r="243" opacity=".5"/>
+      <path d="M1366 211H858m254-255v510"/>
+    </g>
+    <path stroke="#6bdec9" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 7" d="M605 356h102q65 0 65-62v-35q0-65 65-65h21q61 0 61-63V92q0-55 54-55h66q65 0 65 65v118q0 92 85 92h237"/>
+    <use href="#node" x="772" y="299"/><use href="#node" x="916" y="152"/><use href="#node" x="1220" y="312"/>
+    <path d="m1419 300 27 12-27 12 6-12z" fill="#86ecd6"/>
+  </g>
+  <path d="M0 0h1440v400H0z" fill="url(#fade)"/>
+</svg>
